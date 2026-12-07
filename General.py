@@ -17,6 +17,29 @@ from Menu import logging_enabled
 
 APP_NAME = "MCSRRecordingTool"
 
+
+config_dir = Path(user_config_dir(APP_NAME))
+settings_file = config_dir / "settings.json"
+
+start_flag = "[WorldCreator] creating new queue"
+stop_flag = "[WorldCreator] Stopping 'mcsrranked"
+change_seed_flag = "Everyone has agreed to the seed change vote"
+
+try:
+    with settings_file.open("r", encoding="utf-8") as f:
+        settings = json.load(f)
+    if settings["start_flag"] != "":
+        start_flag = settings["start_flag"]
+    if settings["stop_flag"] != "":
+        stop_flag = settings["stop_flag"]
+    if settings["seed_change_flag"] != "":
+        change_seed_flag = settings["seed_change_flag"]
+except:
+    pass
+print(start_flag)
+print(stop_flag)
+print(change_seed_flag)
+
 # Function to find the most suitable file path for the MCSR Logs Folder
 # I start by going to APPDATA Path, looking for prism launcher filename
 # if i find it then i try and find an instance containing MCSR in the name
@@ -27,6 +50,7 @@ APP_NAME = "MCSRRecordingTool"
 # - else return APPDATA FOLDER
 
 VIDEO_EXTS = (".mp4", ".mov", ".avi", ".mkv", ".ts", ".flv")
+
 
 def find_mc_path():
     write_to_logfile(logging_enabled, "find_mc_path() Trying to Find Minecraft Path")
@@ -54,7 +78,7 @@ def find_mc_path():
             finalPath = AppDataPath
     else :
         finalPath = os.getenv("APPDATA")
-    write_to_logfile(logging_enabled, "find_mc_path() Path Located: " + finalPath)
+    write_to_logfile(logging_enabled, "find_mc_path() Path Located: " + str(finalPath))
     return finalPath
     #print("Final path: ", finalPath)
     return finalPath
@@ -198,15 +222,14 @@ def read_log_line(line):
     result = 0
 
     if (
-            "[WorldCreator] creating new queue" in line
+            start_flag in line
     ):
         result = 1
         write_to_logfile(logging_enabled, "read_log_line() Found Log Line to start recording")
 
     # Stop recording
     elif (
-            "[WorldCreator] Stopping" in line
-            and "mcsrranked" in line
+            stop_flag in line
     ):
         result = 2
         write_to_logfile(logging_enabled, "read_log_line() Found Log Line to stop recording")

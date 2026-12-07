@@ -16,11 +16,22 @@ ctk.set_default_color_theme("blue")
 REQUIRED_SETTINGS = {"username", "mc_path", "video_path", "obs_port", "obs_server","obs_pass"}
 
 
+config_dir = Path(user_config_dir(APP_NAME))
+settings_file = config_dir / "settings.json"
 
-logging_enabled = True
+logging_enabled = False
+try:
+    with settings_file.open("r", encoding="utf-8") as f:
+        settings = json.load(f)
+    if settings["enable_logging"] == "Yes":
+        logging_enabled = True
+    else:
+        logging_enabled = False
+    delete_old_logs()
+    create_logfile(logging_enabled)
+except:
+    logging_enabled = False
 
-delete_old_logs()
-create_logfile(logging_enabled)
 
 class App(ctk.CTk):
     def __init__(self):
@@ -1226,6 +1237,7 @@ class SettingsPage(ctk.CTkFrame):
             self.start_flag_entry.insert(0, settings["start_flag"])
         except:
             write_to_logfile(logging_enabled, "load_json_settings() missing start_flag setting")
+            self.start_flag_entry.insert(0, "[WorldCreator] creating new queue")
             pass
 
         try:
@@ -1233,6 +1245,7 @@ class SettingsPage(ctk.CTkFrame):
             self.stop_flag_entry.insert(0, settings["stop_flag"])
         except:
             write_to_logfile(logging_enabled, "load_json_settings() missing stop flag setting")
+            self.stop_flag_entry.insert(0, "[WorldCreator] Stopping 'mcsrranked")
             pass
 
         try:
@@ -1240,11 +1253,14 @@ class SettingsPage(ctk.CTkFrame):
             self.change_flag_entry.insert(0, settings["seed_change_flag"])
         except:
             write_to_logfile(logging_enabled, "load_json_settings() missing seed change flag")
+            self.change_flag_entry.insert(0, "Everyone has agreed to the seed change vote")
             pass
 
 
     def save_settings(self):
-        write_to_logfile(logging_enabled, "save_settings() saving settings")
+        global logging_enabled
+
+        #write_to_logfile(logging_enabled, "save_settings() saving settings")
         config_dir = Path(user_config_dir(APP_NAME))
         config_dir.mkdir(parents=True, exist_ok=True)
         settings_file = config_dir / "settings.json"
@@ -1276,7 +1292,15 @@ class SettingsPage(ctk.CTkFrame):
         keyring.set_password(APP_NAME, "OBSPASS", self.recording_pass_entry.get())
         keyring.set_password(APP_NAME, "API", self.api_key_entry.get())
 
-        write_to_logfile(logging_enabled, "save_settings() Completed saving settings")
+
+        if self.logging_dropdown.get() == "Yes":
+            logging_enabled = True
+        else:
+            logging_enabled = False
+
+        create_logfile(logging_enabled)
+        write_to_logfile(logging_enabled, "save_settings() Saving settings")
+
         # Save your settings here
         self.app.show_page("menu")
 
