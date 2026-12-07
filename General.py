@@ -143,7 +143,6 @@ def check_game_status():
 #  "ninjabrain_path_entry"
 
 def load_settings():
-    write_to_logfile(logging_enabled, "load_settings() loading settings")
     settings = {}
     config_dir = Path(user_config_dir(APP_NAME))
     config_dir.mkdir(parents=True, exist_ok=True)
@@ -154,7 +153,6 @@ def load_settings():
 
         settings["obs_pass"] = keyring.get_password(APP_NAME, "OBSPASS")
         settings["api_pass"] = keyring.get_password(APP_NAME, "API")
-        write_to_logfile(logging_enabled, "load_settings() Settings Found")
     except:
         write_to_logfile(logging_enabled, "load_settings() SETTINGS NOT FOUND")
         #print("settings file not found")

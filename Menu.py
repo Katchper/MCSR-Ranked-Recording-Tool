@@ -1,3 +1,4 @@
+import ipaddress
 import sys
 import threading
 from tkinter import filedialog
@@ -157,17 +158,41 @@ class App(ctk.CTk):
        #     print("Log file not found.")
        #     pass
 
+    def format_obs_host(self, host):
+        host = host.strip()
+
+        # Remove brackets if already present
+        if host.startswith("[") and host.endswith("]"):
+            host = host[1:-1]
+
+        try:
+            address = ipaddress.ip_address(host)
+
+            if address.version == 6:
+                return f"[{host}]"
+
+        except ValueError:
+            # Hostname or other non-IP value
+            pass
+
+        return host
 
     def connect_obs(self):
         write_to_logfile(logging_enabled, "connect_obs() Connecting to OBS")
         try:
             if self.obs is None:
                 settings = load_settings()
+                local_obs_host = settings["obs_server"]
+                local_obs_port = settings["obs_port"]
+                local_obs_password = settings["obs_pass"]
+
+                local_obs_host = self.format_obs_host(local_obs_host)
+                write_to_logfile(logging_enabled, "connect_obs() connecting to OBS at " + local_obs_host  + ":" + local_obs_port)
 
                 self.obs = ReqClient(
-                    host=settings["obs_server"],
-                    port=settings["obs_port"],
-                    password=settings["obs_pass"]
+                    host=local_obs_host,
+                    port=local_obs_port,
+                    password=local_obs_password,
                 )
                 # print("Connected to OBS")
                 # print(self.obs)
@@ -195,9 +220,9 @@ class App(ctk.CTk):
             if self.obs_recording:
                 self.obs.stop_record()
                 self.obs_recording = False
-                write_to_logfile(logging_enabled, "Stopped Recording")
                 #print("Recording stopped")
                 self.disconnect_obs()
+                write_to_logfile(logging_enabled, "stop_recording() Stopped Recording")
                 rename_latest_recording(seed_change_flag)
         except:
             write_to_logfile(logging_enabled, "stop_recording() Failed to stop recording OBS")
@@ -206,10 +231,11 @@ class App(ctk.CTk):
         try:
             if self.obs is not None:
                 self.obs.disconnect()
-                write_to_logfile(logging_enabled,"OBS Disconnected")
+
                 self.obs = None
                 #print("Disconnected from OBS")
                 #print(self.obs)
+                write_to_logfile(logging_enabled,"disconnect_obs() Disconnected OBS")
         except:
             write_to_logfile(logging_enabled, "disconnect_obs() Failed to disconnect OBS")
 
