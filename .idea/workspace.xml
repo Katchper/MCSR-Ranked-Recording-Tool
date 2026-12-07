@@ -4,8 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="48254d33-5852-4738-9556-74900f4229c4" name="Changes" comment="Added more logging points for detecting if obs connects.">
+    <list default="true" id="48254d33-5852-4738-9556-74900f4229c4" name="Changes" comment="Added Support For IPV6 OBS Websocket Hosts">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/General.py" beforeDir="false" afterPath="$PROJECT_DIR$/General.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Menu.py" beforeDir="false" afterPath="$PROJECT_DIR$/Menu.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -248,7 +249,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796644015061</updated>
     </task>
-    <option name="localTasksCounter" value="18" />
+    <task id="LOCAL-00018" summary="Added Support For IPV6 OBS Websocket Hosts">
+      <option name="closed" value="true" />
+      <created>1796644952964</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1796644952964</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -288,6 +297,7 @@
     <MESSAGE value="Adding CLI arguments" />
     <MESSAGE value="Started adding logging methods, added new settings for the ability to customise the flags.&#10;&#10;settings not integrated but visible in settings page" />
     <MESSAGE value="Added more logging points for detecting if obs connects." />
-    <option name="LAST_COMMIT_MESSAGE" value="Added more logging points for detecting if obs connects." />
+    <MESSAGE value="Added Support For IPV6 OBS Websocket Hosts" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added Support For IPV6 OBS Websocket Hosts" />
   </component>
 </project>

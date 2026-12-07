@@ -158,24 +158,6 @@ class App(ctk.CTk):
        #     print("Log file not found.")
        #     pass
 
-    def format_obs_host(self, host):
-        host = host.strip()
-
-        # Remove brackets if already present
-        if host.startswith("[") and host.endswith("]"):
-            host = host[1:-1]
-
-        try:
-            address = ipaddress.ip_address(host)
-
-            if address.version == 6:
-                return f"[{host}]"
-
-        except ValueError:
-            # Hostname or other non-IP value
-            pass
-
-        return host
 
     def connect_obs(self):
         write_to_logfile(logging_enabled, "connect_obs() Connecting to OBS")
@@ -186,7 +168,7 @@ class App(ctk.CTk):
                 local_obs_port = settings["obs_port"]
                 local_obs_password = settings["obs_pass"]
 
-                local_obs_host = self.format_obs_host(local_obs_host)
+                local_obs_host = format_obs_host(local_obs_host)
                 write_to_logfile(logging_enabled, "connect_obs() connecting to OBS at " + local_obs_host  + ":" + local_obs_port)
 
                 self.obs = ReqClient(
@@ -609,6 +591,22 @@ class SettingsPage(ctk.CTkFrame):
             padx=10,
             pady=5,
             sticky="ew"
+        )
+
+        self.test_OBS_button = ctk.CTkButton(
+            recording_table,
+            width=70,
+            fg_color="#1d6866",
+            hover_color="#174f4e",
+            text="Test",
+            command=self.test_obs
+        )
+
+        self.test_OBS_button.grid(
+            row=3,
+            column=2,
+            padx=10,
+            pady=5,
         )
 
         ctk.CTkLabel(
@@ -1375,6 +1373,40 @@ class SettingsPage(ctk.CTkFrame):
                 hover_color="#68281c",
                 text="Fail",
             )
+
+    def test_obs(self):
+        self.test_OBS_button.configure(
+            fg_color="#1d6866",
+            hover_color="#174f4e",
+            text="Test", )
+        try:
+            settings = load_settings()
+            local_obs_host = settings["obs_server"]
+            local_obs_port = settings["obs_port"]
+            local_obs_password = settings["obs_pass"]
+
+            local_obs_host = format_obs_host(local_obs_host)
+
+
+            obs = ReqClient(
+                host=local_obs_host,
+                port=local_obs_port,
+                password=local_obs_password,
+            )
+            obs.disconnect()
+
+            self.test_OBS_button.configure(
+                fg_color="#2bb041",
+                hover_color="#1a6c28",
+                text="Pass",)
+
+
+        except:
+            self.test_OBS_button.configure(
+                fg_color="#863120",
+                hover_color="#68281c",
+                text="Fail",)
+
 
 
 

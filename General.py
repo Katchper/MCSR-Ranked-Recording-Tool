@@ -1,3 +1,4 @@
+import ipaddress
 import os
 import re
 import subprocess
@@ -393,7 +394,25 @@ def ninja_is_running():
 
     return str(ninjabrain_name) in result.stdout
 
-#print(ninja_is_running())
+
+def format_obs_host(host):
+    host = host.strip()
+
+    # Remove brackets if already present
+    if host.startswith("[") and host.endswith("]"):
+        host = host[1:-1]
+
+    try:
+        address = ipaddress.ip_address(host)
+
+        if address.version == 6:
+            return f"[{host}]"
+
+    except ValueError:
+        # Hostname or other non-IP value
+        pass
+
+    return host
 
 
 #print(obs_is_running())
