@@ -97,7 +97,7 @@ class App(ctk.CTk):
             try:
                 missing = settings_validation(REQUIRED_SETTINGS)
                 if missing:
-                    write_to_logfile(logging_enabled, "watch_log() Missing Settings detected")
+                    write_to_logfile(logging_enabled, "watch_log() Missing Settings detected " + str({missing}))
                     raise ValueError(f"missing settings: {missing}")
 
             except:
@@ -105,12 +105,13 @@ class App(ctk.CTk):
                 time.sleep(2)
                 continue
 
-
+            write_to_logfile(logging_enabled, "watch_log() Settings found starting watcher")
             try:
 
                 log_path = os.path.join(settings["mc_path"], "latest.log")
 
                 with open(log_path, "r", encoding="utf-8", errors="replace") as f:
+                    write_to_logfile(logging_enabled, "watch_log() Found Minecraft log at " + log_path)
                     # Ignore existing contents
                     f.seek(0, 2)
                     self.ready_to_start = True
@@ -146,6 +147,7 @@ class App(ctk.CTk):
                                 seed_change_flag = 0
 
             except:
+                write_to_logfile(logging_enabled, "watch_log() latest.log not found, sleeping for 2 second before retrying")
                 #print("latest.log not found, sleeping for 1 second before retrying")
                 time.sleep(2)
                 continue
@@ -157,44 +159,59 @@ class App(ctk.CTk):
 
 
     def connect_obs(self):
-        if self.obs is None:
-            settings = load_settings()
+        write_to_logfile(logging_enabled, "connect_obs() Connecting to OBS")
+        try:
+            if self.obs is None:
+                settings = load_settings()
 
-            self.obs = ReqClient(
-                host=settings["obs_server"],
-                port=settings["obs_port"],
-                password=settings["obs_pass"]
-            )
-            #print("Connected to OBS")
-            #print(self.obs)
+                self.obs = ReqClient(
+                    host=settings["obs_server"],
+                    port=settings["obs_port"],
+                    password=settings["obs_pass"]
+                )
+                # print("Connected to OBS")
+                # print(self.obs)
+            write_to_logfile(logging_enabled, "connect_obs() Connected to OBS")
+        except:
+            write_to_logfile(logging_enabled, "connect_obs() Failed to connect to OBS")
+
         
 
     def start_recording(self):
-        if self.obs is None:
-            self.connect_obs()
-            write_to_logfile(logging_enabled, "OBS Connected")
-        if not self.obs_recording:
-            self.obs.start_record()
-            self.obs_recording = True
-            write_to_logfile(logging_enabled,"Started Recording")
-            #print("Recording started")
+        try:
+            if self.obs is None:
+                self.connect_obs()
+                #write_to_logfile(logging_enabled, "OBS Connected")
+            if not self.obs_recording:
+                self.obs.start_record()
+                self.obs_recording = True
+                write_to_logfile(logging_enabled,"Started Recording")
+                #print("Recording started")
+        except:
+            write_to_logfile(logging_enabled, "start_recording() Failed to start recording OBS")
 
     def stop_recording(self, seed_change_flag):
-        if self.obs_recording:
-            self.obs.stop_record()
-            self.obs_recording = False
-            write_to_logfile(logging_enabled, "Stopped Recording")
-            #print("Recording stopped")
-            self.disconnect_obs()
-            rename_latest_recording(seed_change_flag)
+        try:
+            if self.obs_recording:
+                self.obs.stop_record()
+                self.obs_recording = False
+                write_to_logfile(logging_enabled, "Stopped Recording")
+                #print("Recording stopped")
+                self.disconnect_obs()
+                rename_latest_recording(seed_change_flag)
+        except:
+            write_to_logfile(logging_enabled, "stop_recording() Failed to stop recording OBS")
 
     def disconnect_obs(self):
-        if self.obs is not None:
-            self.obs.disconnect()
-            write_to_logfile(logging_enabled,"OBS Disconnected")
-            self.obs = None
-            #print("Disconnected from OBS")
-            #print(self.obs)
+        try:
+            if self.obs is not None:
+                self.obs.disconnect()
+                write_to_logfile(logging_enabled,"OBS Disconnected")
+                self.obs = None
+                #print("Disconnected from OBS")
+                #print(self.obs)
+        except:
+            write_to_logfile(logging_enabled, "disconnect_obs() Failed to disconnect OBS")
 
 '''
 MAIN MENU SCREEN 

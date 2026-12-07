@@ -8,7 +8,7 @@ import datetime
 
 
 APP_NAME = "MCSRRecordingTool"
-
+MAXLOG_AGE = 7
 
 def create_logfile(logging_enabled):
     if logging_enabled:
@@ -48,7 +48,7 @@ def delete_old_logs():
         if os.path.isfile(full_log_path):
             if f.endswith(".log"):
 
-                x = datetime.datetime.now() - datetime.timedelta(days=7)
+                x = datetime.datetime.now() - datetime.timedelta(days=MAXLOG_AGE)
                 log_name = f"{x.strftime('%Y_%m_%d')}.log"
 
                 if log_name > f:

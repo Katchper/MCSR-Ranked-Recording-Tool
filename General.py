@@ -185,7 +185,7 @@ def settings_validation(required):
     settings = load_settings()
     #print(settings)
     missing = required - settings.keys()
-    write_to_logfile(logging_enabled, "settings_validation() Missing Settings: " + str(missing))
+    #write_to_logfile(logging_enabled, "settings_validation() Missing Settings: " + str(missing))
     return missing
 
 
@@ -298,10 +298,10 @@ def wait_for_file_release(path1, recording_path, timeout=10):
     # iterate over all videos moving them accordingly.
 
 def sort_recordings(recording_path):
-
+    write_to_logfile(logging_enabled, "sort_recordings() started to sort recordings")
     #print("Sorting recordings...")
     recordings_path = recording_path
-
+    write_to_logfile(logging_enabled, "sort_recordings() started to sort recordings under: " + recordings_path)
     #print(recordings_path)
 
     WonRuns = Path(recordings_path + "/WonRuns")
@@ -311,7 +311,6 @@ def sort_recordings(recording_path):
     WonRuns.mkdir(exist_ok=True)
     LostRuns.mkdir(exist_ok=True)
     OtherRuns.mkdir(exist_ok=True)
-
 
     for f in os.listdir(recordings_path):
         video_path = os.path.join(recordings_path, f)
@@ -363,12 +362,14 @@ def sort_recordings(recording_path):
 
                     #print(destinationString)
                     shutil.move(startDirectory, destinationDirectory)
+                    write_to_logfile(logging_enabled, "sort_recordings() moved recording " + startString + " to: " + destinationString)
 
 #rename_latest_recording()
 #sort_recordings(r"C:/Users/Katch/Videos")
 
 
 def obs_is_running():
+    write_to_logfile(logging_enabled, "obs_is_running() checking if OBS is running")
     result = subprocess.run(
         ["tasklist", "/FI", "IMAGENAME eq obs64.exe"],
         capture_output=True,
@@ -378,6 +379,7 @@ def obs_is_running():
 
 
 def ninja_is_running():
+    write_to_logfile(logging_enabled, "obs_is_running() checking if Ninjabrain-bot is running")
     settings = load_settings()
     ninjabrain_name = os.path.basename(settings["ninja_path"])
     result = subprocess.run(
