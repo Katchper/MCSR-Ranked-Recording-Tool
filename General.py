@@ -155,7 +155,7 @@ def load_settings():
         settings["obs_pass"] = keyring.get_password(APP_NAME, "OBSPASS")
         settings["api_pass"] = keyring.get_password(APP_NAME, "API")
     except:
-        write_to_logfile(logging_enabled, "load_settings() SETTINGS NOT FOUND")
+        #write_to_logfile(logging_enabled, "load_settings() SETTINGS NOT FOUND")
         #print("settings file not found")
         pass
 
@@ -396,6 +396,7 @@ def ninja_is_running():
 
 
 def format_obs_host(host):
+    write_to_logfile(logging_enabled, "format_obs_host() formatting IP Address for OBS:" + host)
     host = host.strip()
 
     # Remove brackets if already present

@@ -15,6 +15,8 @@ ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 REQUIRED_SETTINGS = {"username", "mc_path", "video_path", "obs_port", "obs_server","obs_pass"}
 
+
+
 logging_enabled = True
 
 delete_old_logs()
@@ -36,7 +38,7 @@ class App(ctk.CTk):
 
         threading.Thread(
             target=self.watch_log,
-            daemon=True
+            daemon=True,
         ).start()
 
         # container
@@ -65,6 +67,7 @@ class App(ctk.CTk):
 
     def show_page(self, name):
         if name == "settings":
+            write_to_logfile(logging_enabled, "show_page() Showing Settings")
             self.geometry("700x900")
             #self.configure(width=500, height=900)
             self.watcher_running = False
@@ -72,6 +75,7 @@ class App(ctk.CTk):
             #print(self.watcher_running)
             #print(self.watcher_running)
         else:
+            write_to_logfile(logging_enabled, "show_page() Showing MainMenu")
             #self.minsize(450, 300)
             self.geometry("550x400")
             #self.configure(width=450, height=300)
@@ -232,6 +236,7 @@ ALSO CONTAINS SETTING BUTTON
 
 class MainMenu(ctk.CTkFrame):
     def __init__(self, parent, app):
+        write_to_logfile(logging_enabled, "Menu load, Loading MainMenu")
         checked_args = False
         super().__init__(parent)
         self.app = app
@@ -286,6 +291,7 @@ class MainMenu(ctk.CTkFrame):
         self.info_label.pack(pady=20)
 
         if check_args() and not checked_args:
+            write_to_logfile(logging_enabled, "menu load, initiating autostart")
             self.toggle_watcher()
             self.checked_args = True
 
@@ -322,16 +328,20 @@ class MainMenu(ctk.CTkFrame):
             if not missing:
                 if self.app.watcher_running:
                     self.start_btn.configure(text="Stop", fg_color="#44a334",hover_color="#307224")
+                    write_to_logfile(logging_enabled, "toggle_watcher() starting watcher")
                 else:
                     self.start_btn.configure(text="Start", fg_color="#c84d44",hover_color="#9c3d37")
+                    write_to_logfile(logging_enabled, "toggle_watcher() stopping watcher")
                 self.info_label.configure(text="")
             else:
                 self.info_label.configure(text="missing settings"+str(missing))
+                write_to_logfile(logging_enabled, "toggle_watcher() missing settings"+str(missing))
 
         except:
             missing = settings_validation(REQUIRED_SETTINGS)
             self.app.watcher_running = not self.app.watcher_running
             self.info_label.configure(text="missing settings"+str(missing))
+            write_to_logfile(logging_enabled, "toggle_watcher() missing settings" + str(missing))
 
 
 """
@@ -340,6 +350,7 @@ SETTINGS PAGE
 
 class SettingsPage(ctk.CTkFrame):
     def __init__(self, parent, app):
+        write_to_logfile(logging_enabled, "Menu load, Loading Settings")
         super().__init__(parent)
         self.app = app
         # =========================
@@ -1112,6 +1123,7 @@ class SettingsPage(ctk.CTkFrame):
         self.load_json_settings()
 
     def load_json_settings(self):
+        write_to_logfile(logging_enabled, "load_json_settings() loading settings from json")
         config_dir = Path(user_config_dir(APP_NAME))
         config_dir.mkdir(parents=True, exist_ok=True)
         settings_file = config_dir / "settings.json"
@@ -1125,41 +1137,41 @@ class SettingsPage(ctk.CTkFrame):
             self.username_entry.delete(0, "end")
             self.username_entry.insert(0, settings["username"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing username")
             pass
 
         try:
             self.mc_path_entry.delete(0, "end")
             self.mc_path_entry.insert(0, settings["mc_path"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing mc path")
             pass
 
         try:
             self.mode_dropdown.set(settings["video_sort"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing video sort setting")
             pass
 
         try:
             self.video_path_entry.delete(0, "end")
             self.video_path_entry.insert(0, settings["video_path"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing video path setting")
             pass
 
         try:
             self.websocket_port_entry.delete(0, "end")
             self.websocket_port_entry.insert(0, settings["obs_port"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing obs port")
             pass
 
         try:
             self.websocket_server_entry.delete(0, "end")
             self.websocket_server_entry.insert(0, settings["obs_server"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing obs server")
             pass
 
         try:
@@ -1167,71 +1179,72 @@ class SettingsPage(ctk.CTkFrame):
                 self.recording_pass_entry.delete(0, "end")
                 self.recording_pass_entry.insert(0, keyring.get_password(APP_NAME, "OBSPASS"))
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing obs password")
             pass
         try:
             if keyring.get_password(APP_NAME, "API") != "None":
                 self.api_key_entry.delete(0, "end")
                 self.api_key_entry.insert(0, keyring.get_password(APP_NAME, "API"))
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing API key")
             pass
 
         try:
             self.obs_path_entry.delete(0, "end")
             self.obs_path_entry.insert(0, settings["obs_path"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing obs path")
             pass
 
         try:
             self.obs_dropdown.set(settings["obs_auto_open"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing obs auto open setting")
             pass
 
         try:
             self.ninjabrain_path_entry.delete(0, "end")
             self.ninjabrain_path_entry.insert(0, settings["ninja_path"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing ninjabrain bot path")
             pass
 
         try:
             self.ninjabrain_dropdown.set(settings["ninja_auto_open"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing ninjabrain bot auto open setting")
             pass
 
         try:
             self.logging_dropdown.set(settings["enable_logging"])
         except:
-            #print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing logging setting")
             pass
 
         try:
             self.start_flag_entry.delete(0, "end")
             self.start_flag_entry.insert(0, settings["start_flag"])
         except:
-            # print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing start_flag setting")
             pass
 
         try:
             self.stop_flag_entry.delete(0, "end")
             self.stop_flag_entry.insert(0, settings["stop_flag"])
         except:
-            # print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing stop flag setting")
             pass
 
         try:
             self.change_flag_entry.delete(0, "end")
             self.change_flag_entry.insert(0, settings["seed_change_flag"])
         except:
-            # print("error")
+            write_to_logfile(logging_enabled, "load_json_settings() missing seed change flag")
             pass
 
 
     def save_settings(self):
+        write_to_logfile(logging_enabled, "save_settings() saving settings")
         config_dir = Path(user_config_dir(APP_NAME))
         config_dir.mkdir(parents=True, exist_ok=True)
         settings_file = config_dir / "settings.json"
@@ -1263,11 +1276,13 @@ class SettingsPage(ctk.CTkFrame):
         keyring.set_password(APP_NAME, "OBSPASS", self.recording_pass_entry.get())
         keyring.set_password(APP_NAME, "API", self.api_key_entry.get())
 
+        write_to_logfile(logging_enabled, "save_settings() Completed saving settings")
         # Save your settings here
         self.app.show_page("menu")
 
 
     def export_settings(self):
+        write_to_logfile(logging_enabled, "export_settings() started exporting settings")
         config_dir = Path(user_config_dir(APP_NAME))
         config_dir.mkdir(parents=True, exist_ok=True)
         settings_file = config_dir / "settings.json"
@@ -1287,7 +1302,10 @@ class SettingsPage(ctk.CTkFrame):
             with open(file_path, "w", encoding="utf-8") as f:
                 json.dump(settings, f, indent=4)
 
+        write_to_logfile(logging_enabled, "export_settings() finished exporting settings to: " + file_path)
+
     def import_settings(self):
+        write_to_logfile(logging_enabled, "import_settings() started importing settings")
         file_path = filedialog.askopenfilename(
             title="Load Settings",
             filetypes=[("JSON files", "*.json"), ("All files", "*.*")]
@@ -1312,6 +1330,7 @@ class SettingsPage(ctk.CTkFrame):
 
         self.load_json_settings()
 
+        write_to_logfile(logging_enabled, "import_settings() finished importing settings from: " + file_path)
 
     def pick_obs_dir(self):
         directory = os.path.join(
