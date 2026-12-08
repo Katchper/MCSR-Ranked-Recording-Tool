@@ -44,7 +44,7 @@ class App(ctk.CTk):
         self.watcher_running = False
         self.obs_recording = False
         self.resizable(True, True)
-
+        self.first_line_detected = False
         self.ready_to_start = False
 
         threading.Thread(
@@ -115,36 +115,54 @@ class App(ctk.CTk):
                 if missing:
                     write_to_logfile(logging_enabled, "watch_log() Missing Settings detected " + str({missing}))
                     raise ValueError(f"missing settings: {missing}")
+                else:
+                    self.ready_to_start = True
 
             except:
-                write_to_logfile(logging_enabled, "watch_log() Settings not found trying again in 2 seconds")
+                write_to_logfile(logging_enabled, "watch_log() ERROR Settings not found trying again in 2 seconds")
                 time.sleep(2)
                 continue
 
             write_to_logfile(logging_enabled, "watch_log() Settings found starting watcher")
-            try:
 
-                log_path = os.path.join(settings["mc_path"], "latest.log")
+            while self.ready_to_start:
+                increment = 0
 
-                with open(log_path, "r", encoding="utf-8", errors="replace") as f:
-                    write_to_logfile(logging_enabled, "watch_log() Found Minecraft log at " + log_path)
-                    # Ignore existing contents
-                    f.seek(0, 2)
-                    self.ready_to_start = True
-                    #print("log file found")
-                    if self.ready_to_start:
+                try:
+
+                    log_path = os.path.join(settings["mc_path"], "latest.log")
+
+                    with open(log_path, "r", encoding="utf-8", errors="replace") as f:
+                        write_to_logfile(logging_enabled, "watch_log() Found Minecraft log at " + log_path)
+                        # Ignore existing contents
+                        f.seek(0, 2)
+                        #print("log file found")
+
                         while True:
                             #print("loopy")
                             # print(seed_change_flag)
                             line = f.readline()
-
+                            #write_to_logfile(logging_enabled, "watch_log() Reading Line" + line)
                             if not line:
                                 time.sleep(0.25)
+                                write_to_logfile(logging_enabled, "watch_log() Sleeping")
                                 #print("sleeping")
+
+                                if not self.first_line_detected:
+                                    increment += 1
+                                    if increment >= 4:
+                                        write_to_logfile(logging_enabled,
+                                                         "watch_log() No Lines Detected Reopening Logfile")
+                                        break
                                 continue
+                            else:
+                                if not self.first_line_detected:
+                                    self.first_line_detected = True
+                                    write_to_logfile(logging_enabled, "watch_log() Detected First Line, Set First Line Detected To True")
 
                             # Watcher disabled?
                             if not self.watcher_running:
+                                write_to_logfile(logging_enabled, "watch_log() Watcher Disabled")
                                 #print("watcher not running")
                                 continue
                             line = line.strip()
@@ -161,12 +179,11 @@ class App(ctk.CTk):
                             elif record_status == 2:
                                 self.stop_recording(seed_change_flag)
                                 seed_change_flag = 0
-
-            except:
-                write_to_logfile(logging_enabled, "watch_log() latest.log not found, sleeping for 2 second before retrying")
-                #print("latest.log not found, sleeping for 1 second before retrying")
-                time.sleep(2)
-                continue
+                except:
+                    write_to_logfile(logging_enabled, "watch_log() ERROR latest.log not found, sleeping for 2 second before retrying")
+                    #print("latest.log not found, sleeping for 1 second before retrying")
+                    time.sleep(2)
+                    continue
 
 
        # except:
@@ -195,7 +212,7 @@ class App(ctk.CTk):
                 # print(self.obs)
             write_to_logfile(logging_enabled, "connect_obs() Connected to OBS")
         except:
-            write_to_logfile(logging_enabled, "connect_obs() Failed to connect to OBS")
+            write_to_logfile(logging_enabled, "connect_obs() ERROR Failed to connect to OBS")
 
         
 
@@ -210,7 +227,7 @@ class App(ctk.CTk):
                 write_to_logfile(logging_enabled,"Started Recording")
                 #print("Recording started")
         except:
-            write_to_logfile(logging_enabled, "start_recording() Failed to start recording OBS")
+            write_to_logfile(logging_enabled, "start_recording() ERROR Failed to start recording OBS")
 
     def stop_recording(self, seed_change_flag):
         try:
@@ -222,7 +239,7 @@ class App(ctk.CTk):
                 write_to_logfile(logging_enabled, "stop_recording() Stopped Recording")
                 rename_latest_recording(seed_change_flag)
         except:
-            write_to_logfile(logging_enabled, "stop_recording() Failed to stop recording OBS")
+            write_to_logfile(logging_enabled, "stop_recording() ERROR Failed to stop recording OBS")
 
     def disconnect_obs(self):
         try:
@@ -234,7 +251,7 @@ class App(ctk.CTk):
                 #print(self.obs)
                 write_to_logfile(logging_enabled,"disconnect_obs() Disconnected OBS")
         except:
-            write_to_logfile(logging_enabled, "disconnect_obs() Failed to disconnect OBS")
+            write_to_logfile(logging_enabled, "disconnect_obs() ERROR Failed to disconnect OBS")
 
 '''
 MAIN MENU SCREEN 
@@ -352,7 +369,7 @@ class MainMenu(ctk.CTkFrame):
             missing = settings_validation(REQUIRED_SETTINGS)
             self.app.watcher_running = not self.app.watcher_running
             self.info_label.configure(text="missing settings"+str(missing))
-            write_to_logfile(logging_enabled, "toggle_watcher() missing settings" + str(missing))
+            write_to_logfile(logging_enabled, "toggle_watcher() ERROR missing settings" + str(missing))
 
 
 """
@@ -1148,41 +1165,41 @@ class SettingsPage(ctk.CTkFrame):
             self.username_entry.delete(0, "end")
             self.username_entry.insert(0, settings["username"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing username")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing username")
             pass
 
         try:
             self.mc_path_entry.delete(0, "end")
             self.mc_path_entry.insert(0, settings["mc_path"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing mc path")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing mc path")
             pass
 
         try:
             self.mode_dropdown.set(settings["video_sort"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing video sort setting")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing video sort setting")
             pass
 
         try:
             self.video_path_entry.delete(0, "end")
             self.video_path_entry.insert(0, settings["video_path"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing video path setting")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing video path setting")
             pass
 
         try:
             self.websocket_port_entry.delete(0, "end")
             self.websocket_port_entry.insert(0, settings["obs_port"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing obs port")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing obs port")
             pass
 
         try:
             self.websocket_server_entry.delete(0, "end")
             self.websocket_server_entry.insert(0, settings["obs_server"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing obs server")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing obs server")
             pass
 
         try:
@@ -1190,53 +1207,53 @@ class SettingsPage(ctk.CTkFrame):
                 self.recording_pass_entry.delete(0, "end")
                 self.recording_pass_entry.insert(0, keyring.get_password(APP_NAME, "OBSPASS"))
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing obs password")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing obs password")
             pass
         try:
             if keyring.get_password(APP_NAME, "API") != "None":
                 self.api_key_entry.delete(0, "end")
                 self.api_key_entry.insert(0, keyring.get_password(APP_NAME, "API"))
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing API key")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing API key")
             pass
 
         try:
             self.obs_path_entry.delete(0, "end")
             self.obs_path_entry.insert(0, settings["obs_path"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing obs path")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing obs path")
             pass
 
         try:
             self.obs_dropdown.set(settings["obs_auto_open"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing obs auto open setting")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing obs auto open setting")
             pass
 
         try:
             self.ninjabrain_path_entry.delete(0, "end")
             self.ninjabrain_path_entry.insert(0, settings["ninja_path"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing ninjabrain bot path")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing ninjabrain bot path")
             pass
 
         try:
             self.ninjabrain_dropdown.set(settings["ninja_auto_open"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing ninjabrain bot auto open setting")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing ninjabrain bot auto open setting")
             pass
 
         try:
             self.logging_dropdown.set(settings["enable_logging"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing logging setting")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing logging setting")
             pass
 
         try:
             self.start_flag_entry.delete(0, "end")
             self.start_flag_entry.insert(0, settings["start_flag"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing start_flag setting")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing start_flag setting")
             self.start_flag_entry.insert(0, "[WorldCreator] creating new queue")
             pass
 
@@ -1244,7 +1261,7 @@ class SettingsPage(ctk.CTkFrame):
             self.stop_flag_entry.delete(0, "end")
             self.stop_flag_entry.insert(0, settings["stop_flag"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing stop flag setting")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing stop flag setting")
             self.stop_flag_entry.insert(0, "[WorldCreator] Stopping 'mcsrranked")
             pass
 
@@ -1252,7 +1269,7 @@ class SettingsPage(ctk.CTkFrame):
             self.change_flag_entry.delete(0, "end")
             self.change_flag_entry.insert(0, settings["seed_change_flag"])
         except:
-            write_to_logfile(logging_enabled, "load_json_settings() missing seed change flag")
+            write_to_logfile(logging_enabled, "load_json_settings() ERROR missing seed change flag")
             self.change_flag_entry.insert(0, "Everyone has agreed to the seed change vote")
             pass
 

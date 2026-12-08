@@ -219,6 +219,7 @@ def settings_validation(required):
 # 2 = stop recording
 # 3 = seed change flag
 def read_log_line(line):
+    write_to_logfile(logging_enabled, "read_log_line() Reading Line " + line)
     result = 0
 
     if (
@@ -433,6 +434,7 @@ def format_obs_host(host):
             return f"[{host}]"
 
     except ValueError:
+        write_to_logfile(logging_enabled, "format_obs_host() ERROR failed to format IP Address for OBS:" + host)
         # Hostname or other non-IP value
         pass
 
