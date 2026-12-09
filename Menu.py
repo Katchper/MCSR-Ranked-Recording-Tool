@@ -1445,10 +1445,11 @@ class SettingsPage(ctk.CTkFrame):
             hover_color="#174f4e",
             text="Test", )
         try:
-            settings = load_settings()
-            local_obs_host = settings["obs_server"]
-            local_obs_port = settings["obs_port"]
-            local_obs_password = settings["obs_pass"]
+            local_obs_host = self.websocket_server_entry.get()
+            local_obs_port = self.websocket_port_entry.get()
+            local_obs_password = self.recording_pass_entry.get()
+
+
 
             local_obs_host = format_obs_host(local_obs_host)
 
@@ -1471,8 +1472,6 @@ class SettingsPage(ctk.CTkFrame):
                 fg_color="#863120",
                 hover_color="#68281c",
                 text="Fail",)
-
-
 
 
 if __name__ == "__main__":
