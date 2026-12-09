@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="48254d33-5852-4738-9556-74900f4229c4" name="Changes" comment="Added More logging as well as support for custom detection flags">
+    <list default="true" id="48254d33-5852-4738-9556-74900f4229c4" name="Changes" comment="Fixed Critical Issue when Minecraft Changes the Logs.latest file by adding a flag dectecting when the first line is inserted to the log file and reopening the log every second if flag is not true.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/General.py" beforeDir="false" afterPath="$PROJECT_DIR$/General.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Menu.py" beforeDir="false" afterPath="$PROJECT_DIR$/Menu.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -289,7 +288,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796654118836</updated>
     </task>
-    <option name="localTasksCounter" value="23" />
+    <task id="LOCAL-00023" summary="Fixed Critical Issue when Minecraft Changes the Logs.latest file by adding a flag dectecting when the first line is inserted to the log file and reopening the log every second if flag is not true.">
+      <option name="closed" value="true" />
+      <created>1796771560673</created>
+      <option name="number" value="00023" />
+      <option name="presentableId" value="LOCAL-00023" />
+      <option name="project" value="LOCAL" />
+      <updated>1796771560673</updated>
+    </task>
+    <option name="localTasksCounter" value="24" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -333,6 +340,7 @@
     <MESSAGE value="Added Test OBS Settings Button" />
     <MESSAGE value="Added more logging to the program for a lot of the menthods in Menu" />
     <MESSAGE value="Added More logging as well as support for custom detection flags" />
-    <option name="LAST_COMMIT_MESSAGE" value="Added More logging as well as support for custom detection flags" />
+    <MESSAGE value="Fixed Critical Issue when Minecraft Changes the Logs.latest file by adding a flag dectecting when the first line is inserted to the log file and reopening the log every second if flag is not true." />
+    <option name="LAST_COMMIT_MESSAGE" value="Fixed Critical Issue when Minecraft Changes the Logs.latest file by adding a flag dectecting when the first line is inserted to the log file and reopening the log every second if flag is not true." />
   </component>
 </project>

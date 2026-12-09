@@ -46,6 +46,8 @@ class App(ctk.CTk):
         self.resizable(True, True)
         self.first_line_detected = False
         self.ready_to_start = False
+        self.launch_date = datetime.date.today()
+
 
         threading.Thread(
             target=self.watch_log,
@@ -139,6 +141,9 @@ class App(ctk.CTk):
                         #print("log file found")
 
                         while True:
+                            if datetime.date.today() != self.launch_date:
+                                self.first_line_detected = False
+                                self.launch_date = datetime.date.today()
                             #print("loopy")
                             # print(seed_change_flag)
                             line = f.readline()
