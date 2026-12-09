@@ -23,7 +23,6 @@ The tool removes the need to manually manage recordings and makes it easier to o
 
 <br>
 
-
 ## Manual Install Guide (For Building from Source)
 
 If you want to build the `.exe` yourself from the source code, use the following PyInstaller command:
@@ -39,7 +38,7 @@ pyinstaller --onefile --windowed --icon=Icon.ico --add-data "Icon.ico;." Menu.py
 
 ### 1. Download the Executable
 
-Download the latest `.exe` from the **Releases** page.
+Download the latest `.exe` from the **[Releases](https://github.com/Katchper/MCSR-Ranked-Recording-Tool/releases/latest)** page. 
 
 ### 2. Open the App
 
@@ -85,3 +84,38 @@ Recordings/
 │    │   └── ...
 
 ```
+
+## AUTO STARTING THE APP WITH PRISM LAUNCHER
+
+1. Hit edit on your MCSR Ranked instance in Prism Launcher:
+
+2. Navigate to settings > Custom commands and replace the text with "The path to the\MCSR Ranked Recording Tool.exe"
+   
+
+## IF YOU HAVE TOOLSCREEN INSTALLED
+
+If anyone is interested in doing this, the reason for this section is adding it to the toolscreen prelaunch.txt doesnt work (at least it didn't for me). 
+
+### Steps
+1. Create a .bat file somewhere on your PC, mine is on my desktop for example
+  
+2. Edit this .bat file and insert the following:
+   
+make sure its the correct path to the executable the name of the executable matches E.G. Version number
+
+```bash
+@echo off
+
+start "" /B "%INST_JAVA%" -jar "%INST_DIR%\Toolscreen.jar"
+
+start "" "C:\EDIT THIS WITH THE FULL PATH TO THE RECORDING TOOL\MCSR.Ranked.Recording.Tool.V1.1.4.exe" --autostart
+
+exit /b 0
+```
+3. Save the .bat file
+
+4. Hit edit on your MCSR Ranked instance in Prism Launcher:
+
+5. Navigate to settings > Custom commands and replace the text with "The path to the\.bat"
+   
+<img width="923" height="497" alt="image" src="https://github.com/user-attachments/assets/00f4c14f-6aa5-4cb2-a976-83635e12c20e" />
