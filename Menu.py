@@ -1,4 +1,3 @@
-import ipaddress
 import sys
 import threading
 from tkinter import filedialog
@@ -150,7 +149,7 @@ class App(ctk.CTk):
                             #write_to_logfile(logging_enabled, "watch_log() Reading Line" + line)
                             if not line:
                                 time.sleep(0.25)
-                                write_to_logfile(logging_enabled, "watch_log() Sleeping")
+                                #write_to_logfile(logging_enabled, "watch_log() Sleeping")
                                 #print("sleeping")
 
                                 if not self.first_line_detected:

@@ -36,9 +36,9 @@ try:
         change_seed_flag = settings["seed_change_flag"]
 except:
     pass
-print(start_flag)
-print(stop_flag)
-print(change_seed_flag)
+#print(start_flag)
+#print(stop_flag)
+#print(change_seed_flag)
 
 # Function to find the most suitable file path for the MCSR Logs Folder
 # I start by going to APPDATA Path, looking for prism launcher filename

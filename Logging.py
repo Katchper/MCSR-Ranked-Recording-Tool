@@ -1,8 +1,6 @@
-import json
 import os
 from pathlib import Path
 
-import keyring
 from platformdirs import user_config_dir
 import datetime
 
