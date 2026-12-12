@@ -97,7 +97,7 @@ def get_uuid(username):
 
     if response.status_code == 200:
         uuid = response.json()["id"]
-        write_to_logfile(logging_enabled, "get_uuid() found player UUID")
+        write_to_logfile(logging_enabled, "get_uuid() found player UUID: " + str(uuid))
     else:
         write_to_logfile(logging_enabled, "get_uuid() not found player UUID")
     return uuid
@@ -124,8 +124,9 @@ def check_game_status():
     response = requests.get("https://api.mcsrranked.com/users/"+settings["username"]+"/matches", params=params)
 
     if response.status_code == 200:
-        write_to_logfile(logging_enabled, "check_game_status() Found match data")
+        write_to_logfile(logging_enabled, "check_game_status() Found match data for: https://api.mcsrranked.com/users/"+settings["username"]+"/matches")
         match_result = response.json()
+        write_to_logfile(logging_enabled, "check_game_status() Match data: " + str(match_result["data"][0]))
         timeVal = match_result["data"][0]["result"]["time"] / 1000
         winner_player = match_result["data"][0]["result"]["uuid"]
         forfeited = match_result["data"][0]["forfeited"]
@@ -148,7 +149,8 @@ def check_game_status():
                     winner = 1
             else:
                 winner = 3
-
+    else:
+        write_to_logfile(logging_enabled, "check_game_status() ERROR Not Found match data for: https://api.mcsrranked.com/users/"+settings["username"]+"/matches")
 
     return winner, finalTime, seed_type
 
